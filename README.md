@@ -44,10 +44,9 @@ Każda usługa (grupa usług jeżeli są powiązane ze sobą) żyje w osobnym ko
 1. **LXC "pihole"** – Pi-hole, lokalny serwer DNS + blokowanie reklam. [instrukcja](pihole/README.md)
 2. **LXC "monitoring"** – Uptime Kuma (monitorowanie kontenerów LXC i samego serwera Proxmox). [instrukcja](monitoring/README.md)
 3. **LXC "media"** – Jellyfin + Gluetun + Transmission + Prowlarr + Sonarr + Radarr, wszystko razem w jednym kontenerze. [instrukcja](media/README.md)
-4. **VM windows server i VM windows 10** - Dwie osobne ale powiązane ze sobą wirtualne maszyny odseparowane od reszty sieci w osobnym VLAN
-5. **LXC samba** - Prosty kontener, którego zadaniem jest serwowanie plików przez sieć
+4. **Laboratorium Windows (Hel)** – izolowana sieć `vmbr1` (bez fizycznego portu) z NAT do sieci domowej. VM `DC01`: Windows Server 2025 Standard (wersja ewaluacyjna), przygotowywana jako kontroler domeny `corp.lab` (AD DS, DNS, DHCP). Klient Windows 11 w planach. [instrukcja](windows-lab/README.md)
+5. **LXC samba** - Prosty kontener, którego zadaniem jest serwowanie plików przez sieć. [instrukcja](samba/README.md)
 6. **LXC homepage** - Pulpit nawigacyjny homelaba, zawiera odnośniki do każdej usługi
-7. **LXC hermesagent** - Kontener testujący lokalne modele językowe sztucznej inteligencji
 
 ## 🗂️ Szablony usług Docker
 
@@ -68,11 +67,11 @@ Sieć domowa: `192.168.1.0/24`. Kontenery LXC dostają statyczne adresy w kolejn
 | LXC media | `192.168.1.22` |
 | LXC monitoring | `192.168.1.23` |
 | Host proxmox(hel) | `192.168.1.30` |
-| VM windows server | `10.0.0.1` |
-| VM windows 10 | `10.0.0.2` |
+| Sieć labu Windows (`vmbr1` na Helu) | `10.10.10.0/24`, brama/NAT `10.10.10.1` |
+| VM DC01 (Windows Server 2025) | `10.10.10.10` |
 | LXC samba | `192.168.1.36` |
 | LXC homepage | `192.168.1.43` |
-| LXC hermesagent | `192.168.1.44` |
+| VM wazuh (planowane) | `192.168.1.44` |
 
 ## 🔗 Dostęp zdalny (Tailscale)
 
@@ -80,8 +79,10 @@ Tailscale zainstalowany osobno w każdym LXC. Dostęp do nich mają tylko urząd
 
 ## 🚧 Roadmap
 
-- [ ] Dokumentacja LXC samba
+- [x] Dokumentacja LXC samba
 - [ ] Dokumentacja LXC homepage
-- [ ] Dokumentacja LXC hermesagent
-- [ ] Opis konfiguracji VLAN dla maszyn Windows
+- [x] Izolowana sieć labu Windows z NAT (`vmbr1`)
+- [ ] Promocja DC01 do kontrolera domeny `corp.lab` (AD DS, DNS, DHCP)
+- [ ] Klient Windows 11 dołączony do domeny
+- [ ] Wazuh: zdarzenia bezpieczeństwa z LXC i DC01
 - [ ] Automatyzacja backupów kontenerów
