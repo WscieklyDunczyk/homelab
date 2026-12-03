@@ -7,11 +7,13 @@ Dodajemy nazwę i wybieramy dysk lub dyski. Wybieramy rozdzaj kompresji lub komp
 
 ### 2. Utworzenie kontenera LXC 📦
 #### Moja konfiguracja
-  - Debian 13
-  - RAM 1GB
+  - Debian 12
+  - RAM 512 MB
   - CPU 1 rdzeń
   - statyczny adres IP
-> ⚠️ Wybierając opcje kontener nieuprzywilejowany (unprivileged) co jest standardem bezpieczeństwa, będzie trzeba bawić się w mapowanie UID/GID. Bez tego doświadczymy błedów mapowania dysku do naszego kontenera lub brak uprawnień do niego.
+  - kontener **uprzywilejowany** (privileged): odznaczona opcja `Unprivileged container`
+> ℹ️ Kontener jest uprzywilejowany świadomie. Użytkownik o UID 1000 w kontenerze to ten sam UID 1000 na hoście, więc pliki na dysku ZFS mają tego samego właściciela po obu stronach i nie trzeba mapować UID/GID. Root w takim kontenerze jest w praktyce rootem hosta, ale Samba nie jest wystawiona do internetu: działa w sieci lokalnej i przez Tailscale, bez przekierowanych portów na routerze, więc to akceptowalny kompromis w domowym labie.
+
 ### 3. Zamontowanie udziału ZFS w kontenerze LXC lub maszynie wirtualnej VM
 Po utworzeniu kontenera LXC zanim jeszcze go uruchomimy w zakładce **Resources** klikamy **Add** > **Mount Point**. W **Storage** wybieramy pule ZFS, której chcemy użyć, a w **Path** wpisujemy pod jaką ścieżką ma się pojawić ten zasób w kontenerze np. **/data**.
 
@@ -66,8 +68,8 @@ Plik konfiguracyjny po edycji. Te parametry mówią o tym że każdą czynność
    force group = sebastian
    create mask = 0774
    force create mode = 0774
-   directory mask = 0774
-   force directory mode = 0774
+   directory mask = 0775
+   force directory mode = 0775
    browseable = yes
    writable = yes
    read only = no

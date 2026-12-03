@@ -60,7 +60,7 @@ Zapisz i reset kontenera
 Dodajemy katalogi dla poszczególnych usług
 
 ```bash
-   mkdir -p /opt/appdata/{gluetun,transmission,prowlarr,sonarr,radarr,jellyfin,jellyfin/custom-cont-init.d} /opt/docker-compose/media
+   mkdir -p /opt/appdata/{gluetun,transmission,prowlarr,sonarr,radarr,bazarr,jellyfin,jellyfin/custom-cont-init.d} /opt/docker-compose/media
    chown -R 1000:1000 /opt/appdata /opt/docker-compose
 ```
 
@@ -98,4 +98,5 @@ Po uruchomieniu usługi powinny być dostępne w przeglądarce pod adresem ip ko
 - Prowlarr (`:9696`) → dodaj indeksery, połącz z Sonarr/Radarr.
 - Sonarr (`:8989`) → root foldery `/data/shows` i `/data/anime`, download client Transmission
 - Radarr (`:7878`) → root foldery `/data/movies`, download client Transmission
-- Jellyfin (`:8096`) → dodaj biblioteki wskazujące na `/data/shows`, `/data/anime`, `/data/movies`, `/data/animacje`; Zakładki Kokpit -> Odtwarzanie -> Transkodowanie, wybierz w **Akceleracja sprzętowa Intel Quicksync(QSV)**, Urządzenie QSV wstaw **/dev/dri/renderD128**
+- Bazarr (`:6767`) → napisy; w Settings → Sonarr i Settings → Radarr podaj jako host nazwę usługi z compose (`sonarr`, `radarr`) i klucz API z danej aplikacji
+- Jellyfin (`:8096`) → dodaj biblioteki wskazujące na `/data/shows`, `/data/anime`, `/data/movies`; Zakładki Kokpit -> Odtwarzanie -> Transkodowanie, wybierz w **Akceleracja sprzętowa Intel Quicksync(QSV)**, Urządzenie QSV wstaw **/dev/dri/renderD128**

@@ -7,7 +7,7 @@ Izolowane środowisko do nauki administracji Windows Server i Active Directory. 
 | Element | Stan |
 |---|---|
 | Sieć labu `vmbr1` z NAT | ✅ gotowe |
-| VM `DC01` (Windows Server 2025) – instalacja, sterowniki VirtIO, statyczne IP, nazwa | ✅ gotowe |
+| VM `DC01` (Windows Server 2022) – instalacja, sterowniki VirtIO, statyczne IP, nazwa | ✅ gotowe |
 | Promocja do kontrolera domeny `corp.lab` (AD DS, DNS, DHCP) | ⏳ w planach |
 | Klient Windows 11 w domenie | ⏳ w planach |
 
@@ -48,7 +48,7 @@ iptables -t nat -S POSTROUTING      # jedna reguła MASQUERADE dla 10.10.10.0/24
 
 | Ustawienie | Wartość |
 |---|---|
-| System | Windows Server 2025 Standard (Desktop Experience), wersja ewaluacyjna |
+| System | Windows Server 2022 Standard (Desktop Experience), wersja ewaluacyjna |
 | Maszyna / BIOS | `q35` / OVMF (UEFI), TPM 2.0 |
 | CPU / RAM | 4 rdzenie (`host`) / 4 GB bez ballooningu |
 | Dysk | 60 GB qcow2, VirtIO SCSI single, `discard=on`, `iothread=on` |
@@ -67,10 +67,11 @@ iptables -t nat -S POSTROUTING      # jedna reguła MASQUERADE dla 10.10.10.0/24
 
 ## Snapshoty
 
-Snapshoty DC robię na **wyłączonej** VM. Snapshot włączonej VM bez RAM to stan jak po wyrwaniu wtyczki i grozi uszkodzeniem bazy AD (`NTDS.dit`).
+Snapshoty robię ręcznie, na Helu (`qm snapshot`), przed każdym większym etapem, zawsze na **wyłączonej** VM. Snapshot włączonej VM bez RAM to stan jak po wyrwaniu wtyczki i grozi uszkodzeniem bazy AD (`NTDS.dit`).
 
-| Snapshot | Co zawiera |
-|---|---|
-| `czysta-instalacja` | Windows Server 2025 + sterowniki VirtIO |
-| `czysta-instalacja-serwer` | + statyczne IP i ustawienia systemu |
-| `przed-ad` | (planowany) stan tuż przed promocją do DC |
+```bash
+qm shutdown 100
+qm snapshot 100 <nazwa> --description "<co zawiera>"
+qm start 100
+qm listsnapshot 100            # lista; powrót: qm rollback 100 <nazwa> (na wyłączonej VM)
+```

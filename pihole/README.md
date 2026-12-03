@@ -50,19 +50,20 @@ Zapisz i zrestartuj kontener
 > Wyłącz wygasanie kluczy w panelu Tailscale **Key Expiry**
 
 ---
-W Pi-hole dodajemy jedną opcje przy uruchamianiu Tailscale
-```bash
-    tailscale up --accept-dns=false
-```
-> Flaga `--accept-dns=false` jest kluczowa. Zapobiega pętli DNS, w której Pi-hole mógłby próbować pytać samego siebie o zewnętrzne adresy.
-Dodaję jeszcze jeden katalog dla konfiguracji Pi-hole
+### DNS w Tailscale
+W kontenerze Pi-hole Tailscale uruchamiam tak samo jak w pozostałych, bez dodatkowych flag (`accept-dns` zostaje włączone). Pętli DNS nie ma: Pi-hole wysyła zapytania do upstreamów ustawionych w swoim panelu (**Settings** → **DNS**), a nie do resolvera kontenera. Z resolvera kontenera (MagicDNS) korzysta tylko sam system LXC, np. `apt`.
 
 Następnie w panelu Tailscale
 - Zakładka **DNS**
 - **Add nameserver** -> **Custom**
 - Wpisujemy adres IP (Tailscale IP) kontenera Pi-hole
+- Dodajemy drugi nameserver jako zapas: Cloudflare `1.1.1.1` i `1.0.0.1`. Gdy Pi-hole nie działa, urządzenia nadal mają DNS (bez blokowania reklam)
 - Włącz opcje **Override DNS servers**
 
+> [!NOTE]
+> Od tej chwili każde urządzenie z włączonym Tailscale wysyła **wszystkie** zapytania DNS do Pi-hole, więc reklamy są blokowane też poza domem. Nazwy `*.ts.net` i certyfikaty HTTPS (`tailscale serve`) obsługuje sam Tailscale, działają niezależnie od Pi-hole.
+
+Dodaję jeszcze jeden katalog dla konfiguracji Pi-hole
 ```bash
     mkdir -p /opt/appdata/pihole/etc-dnsmasq.d
 ```

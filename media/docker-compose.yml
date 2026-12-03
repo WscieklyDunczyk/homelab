@@ -91,6 +91,25 @@ services:
     depends_on:
       - prowlarr
 
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Warsaw
+    volumes:
+      - /opt/appdata/bazarr:/config
+      - /mnt/storage:/data
+    ports:
+      - '6767:6767'
+    restart: unless-stopped
+    depends_on:
+      - sonarr
+      - radarr
+
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:latest
     container_name: jellyfin
