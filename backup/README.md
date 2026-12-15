@@ -11,6 +11,8 @@ Proxmox VE ma wbudowane narzędzie `vzdump`, które robi pełną kopię kontener
 | Gdzie | osobny dysk SSD (nie ten sam, na którym działają kontenery) |
 | Retencja | 5 ostatnich kopii (`keep-last=5`) |
 
+![Zadanie backupu w Proxmoxie](../img/backup_job.png)
+
 Dlaczego tak:
 
 - **Osobny dysk:** awaria dysku systemowego nie zabiera ze sobą kopii.
