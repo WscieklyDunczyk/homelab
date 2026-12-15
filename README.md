@@ -1,7 +1,6 @@
 # 📁 Homelab
 
 ![Proxmox](https://img.shields.io/badge/Hypervisor-Proxmox_VE-orange?style=for-the-badge&logo=proxmox&logoColor=white)
-![Status](https://img.shields.io/badge/Status-v3.0_Learning_Phase-blue?style=for-the-badge)
 ![Docker](https://img.shields.io/badge/Konteneryzacja-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Tailscale](https://img.shields.io/badge/VPN-Tailscale-242424?style=for-the-badge&logo=tailscale&logoColor=white)
 ![Debian](https://img.shields.io/badge/OS-Debian_12-A81D33?style=for-the-badge&logo=debian&logoColor=white)
@@ -30,7 +29,7 @@ Dokumentacja mojego domowego laboratorium opartego na dwóch niezależnych jedno
     </td>
     <td width="50%" align="center" valign="top">
       <a href="img/repadmin.png"><img src="img/repadmin.png" alt="Wynik repadmin /replsummary"></a><br>
-      <sub><b>Replikacja AD</b>: DC01 ↔ DC02 bez błędów</sub>
+      <sub><b>Replikacja AD</b> między DC01 i DC02</sub>
     </td>
   </tr>
 </table>
@@ -42,7 +41,6 @@ Dokumentacja mojego domowego laboratorium opartego na dwóch niezależnych jedno
 - [🎯 Cel](#-cel)
 - [🖥️ Specyfikacja](#-specyfikacja)
 - [🏗️ Architektura usług](#-architektura-usług)
-- [🗂️ Szablony usług Docker](#-szablony-usług-docker)
 - [🌐 Adresacja IP](#-adresacja-ip)
 - [🔗 Dostęp zdalny (Tailscale)](#-dostęp-zdalny-tailscale)
 - [🚧 Roadmap](#-roadmap)
@@ -63,17 +61,12 @@ Drugim celem jest kontrola nad własnymi danymi i bezpieczeństwo: usługi dzia�
 
 Każda usługa (lub grupa powiązanych usług) działa w osobnym kontenerze LXC albo maszynie wirtualnej w środowisku Proxmox VE (PVE):
 
-1. **LXC "pihole"** – Pi-hole, lokalny serwer DNS + blokowanie reklam. [instrukcja](pihole/README.md)
+1. **LXC "proxy"** – Pi-hole, lokalny serwer DNS + blokowanie reklam. [instrukcja](pihole/README.md)
 2. **LXC "monitoring"** – Uptime Kuma (monitorowanie kontenerów LXC i samego serwera Proxmox). [instrukcja](monitoring/README.md)
 3. **Laboratorium Windows (Hel)** – izolowana sieć `vmbr1` (bez fizycznego portu) z NAT do sieci domowej. Domena `corp.lab` z dwoma kontrolerami domeny i replikacją AD: `DC01` (Windows Server 2022 z GUI; AD DS, DNS, DHCP) i `DC02` (Windows Server Core). Stacja Windows 11 `SPR-PC01` dołączona do domeny. [instrukcja](windows-lab/README.md)
 4. **LXC samba** – serwer plików w sieci lokalnej i przez Tailscale, dane na puli ZFS. [instrukcja](samba/README.md)
 5. **LXC homepage** – pulpit nawigacyjny homelaba z odnośnikami do każdej usługi.
 6. **Kopie zapasowe** – automatyczny vzdump kontenerów LXC na osobny dysk. [opis](backup/README.md)
-
-## 🗂️ Szablony usług Docker
-
-1. `pihole/docker-compose.yml` – Pi-hole (DNS + blokowanie reklam).
-2. `monitoring/docker-compose.yml` – Uptime Kuma.
 
 ## 🌐 Adresacja IP
 
@@ -82,7 +75,7 @@ Sieć domowa: `192.168.1.0/24`. Kontenery LXC dostają statyczne adresy w kolejn
 | Host/LXC | Adres IP |
 |---|---|
 | Host proxmox(mimir) | `192.168.1.20` |
-| LXC pihole | `192.168.1.21` |
+| LXC proxy (Pi-hole) | `192.168.1.21` |
 | LXC monitoring | `192.168.1.23` |
 | Host proxmox(hel) | `192.168.1.30` |
 | Sieć labu Windows (`vmbr1` na Helu) | `10.10.10.0/24`, brama/NAT `10.10.10.1` |
@@ -91,7 +84,6 @@ Sieć domowa: `192.168.1.0/24`. Kontenery LXC dostają statyczne adresy w kolejn
 | Stacja SPR-PC01 | z DHCP na DC01 (pula `10.10.10.100–200`) |
 | LXC samba | `192.168.1.36` |
 | LXC homepage | `192.168.1.43` |
-| VM wazuh (planowane) | `192.168.1.44` |
 
 ## 🔗 Dostęp zdalny (Tailscale)
 
