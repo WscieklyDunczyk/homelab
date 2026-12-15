@@ -7,9 +7,10 @@ Izolowane środowisko do nauki administracji Windows Server i Active Directory. 
 | Element | Stan |
 |---|---|
 | Sieć labu `vmbr1` z NAT | ✅ gotowe |
-| VM `DC01` (Windows Server 2022) – instalacja, sterowniki VirtIO, statyczne IP, nazwa | ✅ gotowe |
-| Promocja do kontrolera domeny `corp.lab` (AD DS, DNS, DHCP) | ⏳ w planach |
-| Klient Windows 11 w domenie | ⏳ w planach |
+| VM `DC01` (Windows Server 2022, z GUI) – instalacja, sterowniki VirtIO, statyczne IP, nazwa | ✅ gotowe |
+| Domena `corp.lab`: `DC01` jako kontroler domeny (AD DS, DNS, DHCP) | ✅ gotowe |
+| VM `DC02` (Windows Server Core, tylko konsola) jako drugi kontroler domeny, replikacja AD z `DC01` | ✅ gotowe |
+| Stacja `SPR-PC01` (Windows 11) dołączona do domeny | ✅ gotowe |
 
 ## Sieć: izolowany bridge z NAT
 
@@ -44,11 +45,20 @@ cat /proc/sys/net/ipv4/ip_forward   # 1
 iptables -t nat -S POSTROUTING      # jedna reguła MASQUERADE dla 10.10.10.0/24
 ```
 
-## VM DC01
+## Maszyny w labie
+
+| Maszyna | System | Rola |
+|---|---|---|
+| `DC01` | Windows Server 2022 Standard (Desktop Experience), wersja ewaluacyjna | kontroler domeny, DNS, DHCP |
+| `DC02` | Windows Server Core (bez GUI, administracja z konsoli) | drugi kontroler domeny, replikacja AD |
+| `SPR-PC01` | Windows 11 | stacja robocza w domenie `corp.lab` |
+
+Drugi kontroler domeny daje nadmiarowość i pozwala ćwiczyć replikację AD. Na `DC02` jest Server Core, żeby uczyć się administracji bez interfejsu graficznego.
+
+### VM DC01
 
 | Ustawienie | Wartość |
 |---|---|
-| System | Windows Server 2022 Standard (Desktop Experience), wersja ewaluacyjna |
 | Maszyna / BIOS | `q35` / OVMF (UEFI), TPM 2.0 |
 | CPU / RAM | 4 rdzenie (`host`) / 4 GB bez ballooningu |
 | Dysk | 60 GB qcow2, VirtIO SCSI single, `discard=on`, `iothread=on` |
@@ -56,14 +66,15 @@ iptables -t nat -S POSTROUTING      # jedna reguła MASQUERADE dla 10.10.10.0/24
 | IP / brama | `10.10.10.10/24` / `10.10.10.1` |
 | Sterowniki | `virtio-win-guest-tools` (NetKVM, Balloon, QEMU Guest Agent) |
 
-## Plan domeny
+## Domena
 
 | Parametr | Wartość |
 |---|---|
 | Domena / NetBIOS | `corp.lab` / `CORP` |
+| Kontrolery domeny | `DC01`, `DC02` |
 | DNS na DC | wskazuje na siebie; forwardery: Pi-hole, `1.1.1.1` |
 | Pula DHCP | `10.10.10.100–10.10.10.200` |
-| Konwencja nazw | `DC01`, `DC02`, `FS01`, `REJ-PC01` |
+| Konwencja nazw | `DC01`, `DC02` (kontrolery), `FS01` (serwer plików), `SPR-PC01` (stacje robocze) |
 
 ## Snapshoty
 
