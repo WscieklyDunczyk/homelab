@@ -1,86 +1,55 @@
 # Pi-hole
-Program typu otwarto źródłowego (Open-source) blokuje reklamy i telemetrię na poziomie zapytania (DNS sinkhole) na każdym urządzeniu, które będzie korzystać z niego jako swojego serwera DNS komputery, telefony, a nawet telewizory. 
+
+Pi-hole to otwartoźródłowy serwer DNS, który blokuje reklamy i telemetrię na poziomie zapytań DNS (DNS sinkhole). Działa dla każdego urządzenia, które używa go jako serwera DNS: komputerów, telefonów, a nawet telewizorów.
+
+U mnie działa w kontenerze LXC `proxy` (`192.168.1.21`), w Dockerze.
 
 ## 🚀 Konfiguracja
 
-### Przygotowanie kontenera LXC (wspólne dla każdego kontenera)
-Dla KAŻDEJ roli (proxy z Pi-hole, monitoring) tworzę osobny kontener LXC i instaluję Dockera.
-- Kontener **CT**
-- Hostname `<rola>`
-- `unprivileged container` - ✓
-- Template `debian-12-standard`
-- IPv4/CIDR: `192.168.1.<x>/24`,
-- Gateway: `192.168.1.1`
-> Po utworzeniu w właściwościach zaznaczamy jeszcze `Nesting` i `Keyctl` (wymagane do działania Docker)
----
-### Instalacja Dockera (w kontenerze)
-Prosta komenda
-```bash
-    curl -fsSL https://get.docker.com | sh
-```
-> skrypt dodaje repozytorium, instaluje potrzebne pakiety, włącza usługę i ustawia automatyczne uruchamianie po restarcie systemu
-### Katalogi appdata
-```bash
-    mkdir -p /opt/appdata/<usługa> /opt/docker-compose/<rola>
-    chown -R 1000:1000 /opt/appdata /opt/docker-compose
-    chmod -R 750 /opt/appdata /opt/docker-compose
-```
----
-### Tailscale - TUN passthrough
-Tailscale tworzy wirtualny interfejs sieciowy, przez który przechodzi cały ruch WireGuard. Do stworzenia takiego interfejsu w Linuksie jest potrzebny kernelowy sterownik TUN. Kontener LXC to nie wirtualna maszyna nie ma jądra systemu, dzieli je z hostem Proxmox. Dostęp do urządzeń sprzętowych/kernelowych musi zostać nadany, nie jest automatycznie przydzielany wraz z utworzeniem kontenera LXC. Musimy zrobić to ręcznie w konsoli hosta(proxmox).
+### 1. Kontener LXC
+
+Kontener, Docker i Tailscale przygotowuję tak samo jak dla każdej usługi: [Kontener LXC z Dockerem i Tailscale](../lxc-docker/README.md).
+
+### 2. Uruchomienie Pi-hole
+
+Katalog na konfigurację:
 
 ```bash
-    nano /etc/pve/lxc/<VMID>.conf
+mkdir -p /opt/appdata/pihole/etc-pihole /opt/appdata/pihole/etc-dnsmasq.d
 ```
-Dopisać na końcu pliku:
-```
-    lxc.cgroup2.devices.allow: c 10:200 rwm
-    lxc.mount.entry: /dev/net dev/net none bind,create=dir
-```
-Zapisz i zrestartuj kontener
 
----
+Przesyłam [`docker-compose.yml`](docker-compose.yml) ze swojego komputera do kontenera:
 
-### Instalacja Tailscale
 ```bash
-    curl -fsSL https://tailscale.com/install.sh | sh
-    tailscale up --auth-key=<auth key z login.tailscale.com/admin/settings/keys> --hostname=<rola>
+scp docker-compose.yml <użytkownik>@<IP_KONTENERA>:/opt/docker-compose/pihole/
 ```
-> [!IMPORTANT]
-> Wyłącz wygasanie kluczy w panelu Tailscale **Key Expiry**
 
----
-### DNS w Tailscale
-W kontenerze Pi-hole Tailscale uruchamiam tak samo jak w pozostałych, bez dodatkowych flag (`accept-dns` zostaje włączone). Pętli DNS nie ma: Pi-hole wysyła zapytania do upstreamów ustawionych w swoim panelu (**Settings** → **DNS**), a nie do resolvera kontenera. Z resolvera kontenera (MagicDNS) korzysta tylko sam system LXC, np. `apt`.
+i uruchamiam:
 
-Następnie w panelu Tailscale
-- Zakładka **DNS**
-- **Add nameserver** -> **Custom**
-- Wpisujemy adres IP (Tailscale IP) kontenera Pi-hole
-- Dodajemy drugi nameserver jako zapas: Cloudflare `1.1.1.1` i `1.0.0.1`. Gdy Pi-hole nie działa, urządzenia nadal mają DNS (bez blokowania reklam)
-- Włącz opcje **Override DNS servers**
+```bash
+cd /opt/docker-compose/pihole && docker compose up -d
+```
+
+Panel jest pod adresem `http://<IP_KONTENERA>/admin`, a przez Tailscale `https://pihole.<tailnet>.ts.net/admin`.
 
 > [!NOTE]
-> Od tej chwili każde urządzenie z włączonym Tailscale wysyła **wszystkie** zapytania DNS do Pi-hole, więc reklamy są blokowane też poza domem. Nazwy `*.ts.net` i certyfikaty HTTPS (`tailscale serve`) obsługuje sam Tailscale, działają niezależnie od Pi-hole.
-
-Dodaję jeszcze jeden katalog dla konfiguracji Pi-hole
-```bash
-    mkdir -p /opt/appdata/pihole/etc-dnsmasq.d
-```
-Przesyłam plik docker-compose.yml do kontenera LXC z naszego komputera 
-```bash
-    scp docker-compose.yml <użytkownik_kontenera_LXC>@<IP_KONTENERA>:/opt/docker-compose/pihole/
-```
-Uruchamiamy kontener Pi-hole
-```bash
-    cd /opt/docker-compose/pihole && docker compose up -d
-```
-Panel konfiguracji Pi-hole powinien być już dostępny w przeglądarce pod adresem
-`http://<IP_KONTENERA>/admin`
-
-> [!NOTE]
-> Przy pierwszym uruchomieniu Pi-hole generuje losowe hasło do panelu. Odczytasz je z logów:
+> Przy pierwszym uruchomieniu Pi-hole generuje losowe hasło do panelu. Odczytuję je z logów:
 > ```bash
->     docker logs pihole 2>&1 | grep -i password
+> docker logs pihole 2>&1 | grep -i password
 > ```
 
+Upstreamy DNS (Cloudflare `1.1.1.1` i Quad9 `9.9.9.9`) ustawiam w compose zmienną `FTLCONF_dns_upstreams`, więc w panelu są zablokowane do edycji, a konfiguracja jest w jednym miejscu. Obraz ma przypiętą wersję, żeby aktualizacja była moją decyzją, a nie skutkiem restartu.
+
+### 3. DNS w Tailscale
+
+W kontenerze Pi-hole Tailscale działa tak samo jak w pozostałych, bez dodatkowych flag (`accept-dns` zostaje włączone). Pętli DNS nie ma: Pi-hole wysyła zapytania do swoich upstreamów, a nie do resolvera kontenera. Z resolvera kontenera (MagicDNS) korzysta tylko sam system LXC, np. `apt`.
+
+W panelu Tailscale:
+
+- zakładka **DNS** → **Add nameserver** → **Custom**,
+- wpisuję adres Tailscale kontenera z Pi-hole,
+- jako zapas dodaję Cloudflare `1.1.1.1` i `1.0.0.1`: gdy Pi-hole nie działa, urządzenia nadal mają DNS, tylko bez blokowania reklam,
+- włączam **Override DNS servers**.
+
+> [!NOTE]
+> Od tej chwili każde urządzenie z włączonym Tailscale wysyła **wszystkie** zapytania DNS do Pi-hole, więc reklamy są blokowane także poza domem. Nazwy `*.ts.net` i certyfikaty HTTPS (`tailscale serve`) obsługuje sam Tailscale, niezależnie od Pi-hole.
