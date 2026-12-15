@@ -2,16 +2,6 @@
 
 Izolowane środowisko do nauki administracji Windows Server i Active Directory. Działa na hoście **Hel** (Proxmox VE 9.2).
 
-## Stan
-
-| Element | Stan |
-|---|---|
-| Sieć labu `vmbr1` z NAT | ✅ gotowe |
-| VM `DC01` (Windows Server 2022, z GUI) – instalacja, sterowniki VirtIO, statyczne IP, nazwa | ✅ gotowe |
-| Domena `corp.lab`: `DC01` jako kontroler domeny (AD DS, DNS, DHCP) | ✅ gotowe |
-| VM `DC02` (Windows Server Core, tylko konsola) jako drugi kontroler domeny, replikacja AD z `DC01` | ✅ gotowe |
-| Stacja `SPR-PC01` (Windows 11) dołączona do domeny | ✅ gotowe |
-
 ## Sieć: izolowany bridge z NAT
 
 Lab ma własny wirtualny switch bez fizycznej karty sieciowej. Serwer DHCP z labu nie rozdaje adresów urządzeniom w sieci domowej, a VM-ki i tak mają internet przez NAT na Helu.
@@ -79,7 +69,7 @@ Drugi kontroler domeny daje nadmiarowość i pozwala ćwiczyć replikację AD. N
 | Kontrolery domeny | `DC01`, `DC02` |
 | DNS na DC | strefa `corp.lab` zintegrowana z AD; zapytania o resztę internetu idą do forwardera `1.1.1.1` |
 | DHCP (zakres `LAB` na `DC01`) | pula `10.10.10.100–10.10.10.200`; opcje: brama `10.10.10.1`, DNS `10.10.10.10`, domena `corp.lab` |
-| Konwencja nazw | `DC01`, `DC02` (kontrolery), `FS01` (serwer plików), `SPR-PC01` (stacje robocze) |
+| Konwencja nazw | `DC01`, `DC02` (kontrolery), `FS01` (serwer plików, planowany), `SPR-PC01` (stacje robocze) |
 
 <p align="center">
   <a href="../img/dhcp_dzierzawy.png"><img src="../img/dhcp_dzierzawy.png" width="760" alt="Konsola DHCP: dzierżawa dla SPR-PC01"></a><br>
@@ -121,9 +111,8 @@ Użytkownicy i komputery są w OU według działów, a nie w domyślnych kontene
 ## Weryfikacja
 
 ```bat
-repadmin /replsummary                 :: podsumowanie replikacji między DC (0 błędów)
+repadmin /replsummary                 :: podsumowanie replikacji między DC
 repadmin /showrepl                    :: stan replikacji każdej partycji AD
-repadmin /syncall /AdeP               :: wymuszenie replikacji wszystkich partycji
 dnscmd /info /forwarders              :: forwardery DNS
 whoami & set logonserver              :: na stacji: kto jest zalogowany i który DC go uwierzytelnił
 ```
@@ -132,7 +121,7 @@ whoami & set logonserver              :: na stacji: kto jest zalogowany i który
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="../img/repadmin.png"><img src="../img/repadmin.png" alt="Wynik repadmin /replsummary"></a><br>
-      <sub><b>DC01</b>: <code>repadmin /replsummary</code>, replikacja DC01 ↔ DC02 bez błędów</sub>
+      <sub><b>DC01</b>: <code>repadmin /replsummary</code>, replikacja między DC01 i DC02</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="../img/spr-pc01_domena.png"><img src="../img/spr-pc01_domena.png" alt="SPR-PC01: whoami i logonserver"></a><br>
@@ -141,11 +130,9 @@ whoami & set logonserver              :: na stacji: kto jest zalogowany i który
   </tr>
 </table>
 
-> Po starcie labu (maszyny są zwykle wyłączone) `repadmin /replsummary` potrafi pokazać błąd `1908` z ostatniej próby replikacji, gdy drugi DC jeszcze się uruchamiał. Wymuszenie replikacji (`repadmin /syncall` albo `repadmin /replicate` dla konkretnej partycji) czyści ten stan.
-
 ## Snapshoty
 
-Snapshoty robię ręcznie, na Helu (`qm snapshot`), przed każdym większym etapem, zawsze na **wyłączonej** VM. Snapshot włączonej VM bez RAM to stan jak po wyrwaniu wtyczki i grozi uszkodzeniem bazy AD (`NTDS.dit`).
+Snapshoty robię ręcznie, na Helu (`qm snapshot`), przed każdym większym etapem, zawsze na **wyłączonej** VM.
 
 ```bash
 qm shutdown 100
