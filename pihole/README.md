@@ -4,7 +4,7 @@ Program typu otwarto źródłowego (Open-source) blokuje reklamy i telemetrię n
 ## 🚀 Konfiguracja
 
 ### Przygotowanie kontenera LXC (wspólne dla każdego kontenera)
-Dla KAŻDEJ roli (pihole, monitoring) tworzę osobny kontener LXC i instaluję Dockera.
+Dla KAŻDEJ roli (proxy z Pi-hole, monitoring) tworzę osobny kontener LXC i instaluję Dockera.
 - Kontener **CT**
 - Hostname `<rola>`
 - `unprivileged container` - ✓
@@ -83,8 +83,4 @@ Panel konfiguracji Pi-hole powinien być już dostępny w przeglądarce pod adre
 > ```bash
 >     docker logs pihole 2>&1 | grep -i password
 > ```
-
-> [!IMPORTANT]
-> Jeżeli połączenie przez adres Tailscale nie działa należy ustawić `Listen on all interfaces, permit all` w zakładce `settings` -> `DNS`
----
 
