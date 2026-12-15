@@ -59,7 +59,7 @@ Drugim celem jest kontrola nad własnymi danymi i bezpieczeństwo: usługi dzia�
 
 ## 🏗️ Architektura usług
 
-Każda usługa (lub grupa powiązanych usług) działa w osobnym kontenerze LXC albo maszynie wirtualnej w środowisku Proxmox VE (PVE):
+Każda usługa (lub grupa powiązanych usług) działa w osobnym kontenerze LXC albo maszynie wirtualnej w środowisku Proxmox VE (PVE). Kontenery z usługami w Dockerze przygotowuję według jednego schematu: [Kontener LXC z Dockerem i Tailscale](lxc-docker/README.md).
 
 1. **LXC "proxy"** – Pi-hole, lokalny serwer DNS + blokowanie reklam. [instrukcja](pihole/README.md)
 2. **LXC "monitoring"** – Uptime Kuma (monitorowanie kontenerów LXC i samego serwera Proxmox). [instrukcja](monitoring/README.md)
