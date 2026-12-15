@@ -59,9 +59,6 @@ Plik konfiguracyjny po edycji. Te parametry mówią o tym że każdą czynność
    os level = 0
    preferred master = no
    local master = no
-   #name resolve order = bcast host
-   #hosts allow = 192.168.1.0/24
-   #hosts deny = 0.0.0.0/0
 [data]
    path = /data
    force user = sebastian
@@ -89,12 +86,4 @@ sudo systemctl enable nmbd
 sudo systemctl restart smbd
 sudo systemctl restart nmbd
 ```
-Po tej czynności powinniśmy mieć działający serwer plików. Możemy to sprawdzić przez wpisanie `smb://[IP_kontenera_LXC]` w np. Windows Explorer i zalogowaniu się wcześniej utworzonym użykownikiem samba.  
-
----
-### ⚠️ Rozwiązywanie problemów
-W przypadku systemu ubuntu trzeba dodatkowo dodać usługe do firewalla
-```bash
-sudo ufw allow Samba
-sudo ufw status
-```
+Po tej czynności powinniśmy mieć działający serwer plików. Możemy to sprawdzić, wpisując `\\[IP_kontenera_LXC]\data` w Eksploratorze Windows (na Linuksie i macOS: `smb://[IP_kontenera_LXC]/data`) i logując się wcześniej utworzonym użytkownikiem Samby.
