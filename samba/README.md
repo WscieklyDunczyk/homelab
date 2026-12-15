@@ -1,56 +1,61 @@
-# Serwer plików samba 🐧
----
-### 1. Tworzenie systemu plików ZFS
-Robimy to w zakładce **Disks > ZFS** Create: ZFS
-Dodajemy nazwę i wybieramy dysk lub dyski. Wybieramy rozdzaj kompresji lub kompletnie ją wyłączamy ja wybrałem **lz4**. 
-- Wybrałem lz4, ponieważ oferuje świetny kompromis między kompresją a zerowym obciążeniem procesora
+# Serwer plików Samba 🐧
 
-### 2. Utworzenie kontenera LXC 📦
+### 1. Pula ZFS
+
+W Proxmoxie: **Disks → ZFS → Create: ZFS**. Podaję nazwę, wybieram dysk lub dyski i rodzaj kompresji: **lz4**, bo daje dobry kompromis między stopniem kompresji a obciążeniem procesora, które jest przy niej praktycznie zerowe.
+
+### 2. Kontener LXC 📦
+
 #### Moja konfiguracja
-  - Debian 12
-  - RAM 512 MB
-  - CPU 1 rdzeń
-  - statyczny adres IP
-  - kontener **uprzywilejowany** (privileged): odznaczona opcja `Unprivileged container`
+
+- Debian 12
+- RAM 512 MB
+- CPU 1 rdzeń
+- statyczny adres IP
+- kontener **uprzywilejowany** (privileged): odznaczona opcja `Unprivileged container`
+
 > ℹ️ Kontener jest uprzywilejowany świadomie. Użytkownik o UID 1000 w kontenerze to ten sam UID 1000 na hoście, więc pliki na dysku ZFS mają tego samego właściciela po obu stronach i nie trzeba mapować UID/GID. Root w takim kontenerze jest w praktyce rootem hosta, ale Samba nie jest wystawiona do internetu: działa w sieci lokalnej i przez Tailscale, bez przekierowanych portów na routerze, więc to akceptowalny kompromis w domowym labie.
 
-### 3. Zamontowanie udziału ZFS w kontenerze LXC lub maszynie wirtualnej VM
-Po utworzeniu kontenera LXC zanim jeszcze go uruchomimy w zakładce **Resources** klikamy **Add** > **Mount Point**. W **Storage** wybieramy pule ZFS, której chcemy użyć, a w **Path** wpisujemy pod jaką ścieżką ma się pojawić ten zasób w kontenerze np. **/data**.
+### 3. Zamontowanie puli ZFS w kontenerze
 
----
-### 4. Konfiguracja LXC
-Pierwszym krokiem jest update
+Po utworzeniu kontenera, jeszcze przed jego uruchomieniem, w zakładce **Resources** klikam **Add → Mount Point**. W **Storage** wybieram pulę ZFS, a w **Path** ścieżkę, pod którą zasób ma się pojawić w kontenerze, np. `/data`.
+
+### 4. Konfiguracja kontenera
+
+Aktualizacja systemu i instalacja `sudo` (w szablonie Debiana go nie ma):
+
 ```bash
-apt update -y && apt upgrade -y
+apt update && apt upgrade -y
+apt install sudo
 ```
 
-Dodanie nowego użytkownika
+Nowy użytkownik z uprawnieniami `sudo`:
+
 ```bash
-adduser sebastian 
+adduser sebastian
 adduser sebastian sudo
 ```
----
-> W przypadku systemu Debian wcześniej należy zainstalować pakiet `sudo`  apt install sudo
 
----
-Zainstalowanie serwera plików Samba i funkcji sudo
+Instalacja Samby i nadanie użytkownikowi praw do zamontowanego katalogu `/data`:
+
 ```bash
 apt install samba
+chown -R sebastian:sebastian /data
 ```
 
-Nadanie uprawnień nowemu użytkownikowi do zamontowanego systemu plików /data
-```bash
-sudo chown -R sebastian:sebastian /data
-```
-### 5. Konfiguracja Samba
-Robimy kopie zapsaową pliku konfiguracji samba i dodajemy nowy plik smb.conf
+### 5. Konfiguracja Samby
+
+Odkładam domyślny plik konfiguracyjny jako kopię zapasową i tworzę nowy `smb.conf`:
+
 ```bash
 cd /etc/samba
 mv smb.conf smb.conf.old
+nano smb.conf
 ```
 
-Plik konfiguracyjny po edycji. Te parametry mówią o tym że każdą czynność wykonaną na plikach i folderach system będzie widział tak jakby zrobił to użytkownik **sebastian**. Pliki i foldery będą miały pełne uprawnienia dla właściciela i grupy.
-```bash
+Każdą operację na plikach w udziale system widzi tak, jakby wykonał ją użytkownik **sebastian** (`force user`, `force group`). Pliki i katalogi dostają pełne uprawnienia dla właściciela i grupy.
+
+```ini
 [global]
    server string = SMBshare
    workgroup = WORKGROUP
@@ -73,17 +78,21 @@ Plik konfiguracyjny po edycji. Te parametry mówią o tym że każdą czynność
    guest ok = no
 ```
 
-Dodajemy nowego użytkownika do samba
+Dodaję użytkownika do Samby:
+
 ```bash
 smbpasswd -a sebastian
 ```
-> Hasło do Samby powinno być inne niż hasło systemowe użytkownika dla zwiększenia bezpieczeństwa.
 
-Ustawiamy usługę samba żeby sama się włączała po ponownym uruchomieniu kontenera i ją restartujemy
+> Hasło do Samby jest inne niż hasło systemowe użytkownika.
+
+Włączam usługi przy starcie kontenera i restartuję je:
+
 ```bash
-sudo systemctl enable smbd
-sudo systemctl enable nmbd
-sudo systemctl restart smbd
-sudo systemctl restart nmbd
+systemctl enable smbd nmbd
+systemctl restart smbd nmbd
 ```
-Po tej czynności powinniśmy mieć działający serwer plików. Możemy to sprawdzić, wpisując `\\[IP_kontenera_LXC]\data` w Eksploratorze Windows (na Linuksie i macOS: `smb://[IP_kontenera_LXC]/data`) i logując się wcześniej utworzonym użytkownikiem Samby.
+
+### 6. Sprawdzenie
+
+W Eksploratorze Windows wpisuję `\\[IP_kontenera]\data` (na Linuksie i macOS: `smb://[IP_kontenera]/data`) i loguję się użytkownikiem Samby.
