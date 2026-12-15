@@ -11,7 +11,10 @@ Proxmox VE ma wbudowane narzędzie `vzdump`, które robi pełną kopię kontener
 | Gdzie | osobny dysk SSD (nie ten sam, na którym działają kontenery) |
 | Retencja | 5 ostatnich kopii (`keep-last=5`) |
 
-![Zadanie backupu w Proxmoxie](../img/backup_job.png)
+<p align="center">
+  <a href="../img/backup_job.png"><img src="../img/backup_job.png" alt="Zadanie backupu w Proxmoxie"></a><br>
+  <sub><b>Datacenter → Backup</b> na Mimirze: niedziela 03:00, dysk <code>backup-ssd</code>, kontenery 100–102</sub>
+</p>
 
 Dlaczego tak:
 
