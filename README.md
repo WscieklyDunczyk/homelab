@@ -15,6 +15,9 @@ Dokumentacja mojego domowego laboratorium opartego na dwóch niezależnych jedno
 | | |
 |:---:|:---:|
 | [![PVE-Hel](img/hel_homepage.png)](img/hel_homepage.png)<br>**Proxmox (Hel)** | [![Pi-hole](img/pihole_homepage.png)](img/pihole_homepage.png)<br>**Pi-hole** |
+| [![Użytkownicy w AD](img/ad_uzytkownicy.png)](img/ad_uzytkownicy.png)<br>**Active Directory: OU według działów** | [![Replikacja AD](img/repadmin.png)](img/repadmin.png)<br>**Replikacja AD między DC01 i DC02** |
+
+Więcej zrzutów z labu Windows (DHCP, Server Core, logowanie domenowe): [windows-lab](windows-lab/README.md#zrzuty-ekranu).
 
 ## 📑 Spis treści
 
@@ -66,7 +69,8 @@ Sieć domowa: `192.168.1.0/24`. Kontenery LXC dostają statyczne adresy w kolejn
 | Host proxmox(hel) | `192.168.1.30` |
 | Sieć labu Windows (`vmbr1` na Helu) | `10.10.10.0/24`, brama/NAT `10.10.10.1` |
 | VM DC01 (Windows Server 2022) | `10.10.10.10` |
-| VM DC02 (Windows Server Core), stacja SPR-PC01 | w sieci `10.10.10.0/24` |
+| VM DC02 (Windows Server Core) | w sieci `10.10.10.0/24` |
+| Stacja SPR-PC01 | z DHCP na DC01 (pula `10.10.10.100–200`) |
 | LXC samba | `192.168.1.36` |
 | LXC homepage | `192.168.1.43` |
 | VM wazuh (planowane) | `192.168.1.44` |
