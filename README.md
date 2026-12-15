@@ -12,12 +12,30 @@ Dokumentacja mojego domowego laboratorium opartego na dwóch niezależnych jedno
 
 ---
 
-| | |
-|:---:|:---:|
-| [![PVE-Hel](img/hel_homepage.png)](img/hel_homepage.png)<br>**Proxmox (Hel)** | [![Pi-hole](img/pihole_homepage.png)](img/pihole_homepage.png)<br>**Pi-hole** |
-| [![Użytkownicy w AD](img/ad_uzytkownicy.png)](img/ad_uzytkownicy.png)<br>**Active Directory: OU według działów** | [![Replikacja AD](img/repadmin.png)](img/repadmin.png)<br>**Replikacja AD między DC01 i DC02** |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="img/hel_homepage.png"><img src="img/hel_homepage.png" alt="Panel Proxmox VE na hoście Hel"></a><br>
+      <sub><b>Proxmox VE (Hel)</b>: kontenery LXC i maszyny labu Windows</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="img/pihole_homepage.png"><img src="img/pihole_homepage.png" alt="Panel Pi-hole"></a><br>
+      <sub><b>Pi-hole</b>: DNS z blokowaniem reklam dla sieci Tailscale</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="img/ad_uzytkownicy.png"><img src="img/ad_uzytkownicy.png" alt="Użytkownicy w Active Directory"></a><br>
+      <sub><b>Active Directory</b>: OU według działów w domenie <code>corp.lab</code></sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="img/repadmin.png"><img src="img/repadmin.png" alt="Wynik repadmin /replsummary"></a><br>
+      <sub><b>Replikacja AD</b>: DC01 ↔ DC02 bez błędów</sub>
+    </td>
+  </tr>
+</table>
 
-Więcej zrzutów z labu Windows (DHCP, Server Core, logowanie domenowe): [windows-lab](windows-lab/README.md#zrzuty-ekranu).
+<p align="center"><sub>Więcej zrzutów z labu Windows (DHCP, Server Core, logowanie domenowe) w <a href="windows-lab/README.md">windows-lab</a>.</sub></p>
 
 ## 📑 Spis treści
 
