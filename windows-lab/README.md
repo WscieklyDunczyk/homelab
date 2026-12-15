@@ -55,6 +55,11 @@ iptables -t nat -S POSTROUTING      # jedna reguła MASQUERADE dla 10.10.10.0/24
 
 Drugi kontroler domeny daje nadmiarowość i pozwala ćwiczyć replikację AD. Na `DC02` jest Server Core, żeby uczyć się administracji bez interfejsu graficznego.
 
+<p align="center">
+  <a href="../img/dc02_core.png"><img src="../img/dc02_core.png" width="640" alt="DC02: Server Core, menu sconfig"></a><br>
+  <sub><b>DC02</b>: Windows Server Core, menu <code>sconfig</code>, komputer w domenie <code>corp.lab</code></sub>
+</p>
+
 ### VM DC01
 
 | Ustawienie | Wartość |
@@ -76,6 +81,11 @@ Drugi kontroler domeny daje nadmiarowość i pozwala ćwiczyć replikację AD. N
 | DHCP (zakres `LAB` na `DC01`) | pula `10.10.10.100–10.10.10.200`; opcje: brama `10.10.10.1`, DNS `10.10.10.10`, domena `corp.lab` |
 | Konwencja nazw | `DC01`, `DC02` (kontrolery), `FS01` (serwer plików), `SPR-PC01` (stacje robocze) |
 
+<p align="center">
+  <a href="../img/dhcp_dzierzawy.png"><img src="../img/dhcp_dzierzawy.png" width="760" alt="Konsola DHCP: dzierżawa dla SPR-PC01"></a><br>
+  <sub><b>DHCP na DC01</b>: zakres <code>LAB</code>, dzierżawa <code>10.10.10.100</code> dla <code>SPR-PC01</code></sub>
+</p>
+
 ### Struktura OU
 
 ```
@@ -95,13 +105,18 @@ corp.lab
 
 Użytkownicy i komputery są w OU według działów, a nie w domyślnych kontenerach `Users` i `Computers`, bo do kontenerów nie da się podpiąć GPO, a do OU tak. Konta testowe (np. `anna.nowak` w dziale Sprzedaż) nie mają uprawnień administratora na stacji.
 
-## Zrzuty ekranu
-
-| | |
-|:---:|:---:|
-| [![Użytkownicy w AD](../img/ad_uzytkownicy.png)](../img/ad_uzytkownicy.png)<br>**Użytkownicy w OU działu** | [![SPR-PC01 w OU](../img/ad_komputer.png)](../img/ad_komputer.png)<br>**Komputer `SPR-PC01` w OU `Stacje/Sprzedaz`** |
-| [![Replikacja AD](../img/repadmin.png)](../img/repadmin.png)<br>**`repadmin /replsummary`: replikacja DC01 ↔ DC02 bez błędów** | [![DC02 Server Core](../img/dc02_core.png)](../img/dc02_core.png)<br>**`DC02`: Server Core (sconfig) w domenie `corp.lab`** |
-| [![DHCP](../img/dhcp_dzierzawy.png)](../img/dhcp_dzierzawy.png)<br>**Dzierżawa DHCP dla `SPR-PC01`** | [![Logowanie domenowe](../img/spr-pc01_domena.png)](../img/spr-pc01_domena.png)<br>**`SPR-PC01`: użytkownik domenowy, serwer logowania `DC01`** |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="../img/ad_uzytkownicy.png"><img src="../img/ad_uzytkownicy.png" alt="Użytkownicy w OU działu Sprzedaż"></a><br>
+      <sub><b>Użytkownicy</b> w OU <code>Uzytkownicy/Sprzedaz</code></sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="../img/ad_komputer.png"><img src="../img/ad_komputer.png" alt="Komputer SPR-PC01 w OU Stacje/Sprzedaz"></a><br>
+      <sub><b>Komputer</b> <code>SPR-PC01</code> w OU <code>Stacje/Sprzedaz</code></sub>
+    </td>
+  </tr>
+</table>
 
 ## Weryfikacja
 
@@ -112,6 +127,19 @@ repadmin /syncall /AdeP               :: wymuszenie replikacji wszystkich partyc
 dnscmd /info /forwarders              :: forwardery DNS
 whoami & set logonserver              :: na stacji: kto jest zalogowany i który DC go uwierzytelnił
 ```
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="../img/repadmin.png"><img src="../img/repadmin.png" alt="Wynik repadmin /replsummary"></a><br>
+      <sub><b>DC01</b>: <code>repadmin /replsummary</code>, replikacja DC01 ↔ DC02 bez błędów</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="../img/spr-pc01_domena.png"><img src="../img/spr-pc01_domena.png" alt="SPR-PC01: whoami i logonserver"></a><br>
+      <sub><b>SPR-PC01</b>: użytkownik domenowy, uwierzytelniony przez <code>DC01</code></sub>
+    </td>
+  </tr>
+</table>
 
 > Po starcie labu (maszyny są zwykle wyłączone) `repadmin /replsummary` potrafi pokazać błąd `1908` z ostatniej próby replikacji, gdy drugi DC jeszcze się uruchamiał. Wymuszenie replikacji (`repadmin /syncall` albo `repadmin /replicate` dla konkretnej partycji) czyści ten stan.
 
