@@ -72,9 +72,48 @@ Drugi kontroler domeny daje nadmiarowość i pozwala ćwiczyć replikację AD. N
 |---|---|
 | Domena / NetBIOS | `corp.lab` / `CORP` |
 | Kontrolery domeny | `DC01`, `DC02` |
-| DNS na DC | wskazuje na siebie; forwardery: Pi-hole, `1.1.1.1` |
-| Pula DHCP | `10.10.10.100–10.10.10.200` |
+| DNS na DC | strefa `corp.lab` zintegrowana z AD; zapytania o resztę internetu idą do forwardera `1.1.1.1` |
+| DHCP (zakres `LAB` na `DC01`) | pula `10.10.10.100–10.10.10.200`; opcje: brama `10.10.10.1`, DNS `10.10.10.10`, domena `corp.lab` |
 | Konwencja nazw | `DC01`, `DC02` (kontrolery), `FS01` (serwer plików), `SPR-PC01` (stacje robocze) |
+
+### Struktura OU
+
+```
+corp.lab
+└── CORP
+    ├── Grupy
+    ├── Nowe
+    ├── Serwery
+    ├── Stacje
+    │   └── Sprzedaz          (SPR-PC01)
+    └── Uzytkownicy
+        ├── Administracja
+        ├── IT
+        ├── Ksiegowosc
+        └── Sprzedaz
+```
+
+Użytkownicy i komputery są w OU według działów, a nie w domyślnych kontenerach `Users` i `Computers`, bo do kontenerów nie da się podpiąć GPO, a do OU tak. Konta testowe (np. `anna.nowak` w dziale Sprzedaż) nie mają uprawnień administratora na stacji.
+
+## Zrzuty ekranu
+
+| | |
+|:---:|:---:|
+| [![Użytkownicy w AD](../img/ad_uzytkownicy.png)](../img/ad_uzytkownicy.png)<br>**Użytkownicy w OU działu** | [![SPR-PC01 w OU](../img/ad_komputer.png)](../img/ad_komputer.png)<br>**Komputer `SPR-PC01` w OU `Stacje/Sprzedaz`** |
+| [![Replikacja AD](../img/repadmin.png)](../img/repadmin.png)<br>**`repadmin /replsummary`: replikacja DC01 ↔ DC02 bez błędów** | [![DC02 Server Core](../img/dc02_core.png)](../img/dc02_core.png)<br>**`DC02`: Server Core (sconfig) w domenie `corp.lab`** |
+| [![DHCP](../img/dhcp_dzierzawy.png)](../img/dhcp_dzierzawy.png)<br>**Dzierżawa DHCP dla `SPR-PC01`** | [![Logowanie domenowe](../img/spr-pc01_domena.png)](../img/spr-pc01_domena.png)<br>**`SPR-PC01`: użytkownik domenowy, serwer logowania `DC01`** |
+
+## Weryfikacja
+
+```bat
+repadmin /replsummary                 :: podsumowanie replikacji między DC (0 błędów)
+repadmin /showrepl                    :: stan replikacji każdej partycji AD
+repadmin /syncall /AdeP               :: wymuszenie replikacji wszystkich partycji
+dnscmd /info /forwarders              :: forwardery DNS
+whoami & set logonserver              :: na stacji: kto jest zalogowany i który DC go uwierzytelnił
+```
+
+> Po starcie labu (maszyny są zwykle wyłączone) `repadmin /replsummary` potrafi pokazać błąd `1908` z ostatniej próby replikacji, gdy drugi DC jeszcze się uruchamiał. Wymuszenie replikacji (`repadmin /syncall` albo `repadmin /replicate` dla konkretnej partycji) czyści ten stan.
 
 ## Snapshoty
 
