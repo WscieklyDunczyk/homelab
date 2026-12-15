@@ -4,7 +4,7 @@ Program typu otwarto źródłowego (Open-source) blokuje reklamy i telemetrię n
 ## 🚀 Konfiguracja
 
 ### Przygotowanie kontenera LXC (wspólne dla każdego kontenera)
-Dla KAŻDEJ roli (pihole, media, monitoring) tworzę osobny kontener LXC i instaluję Dockera.
+Dla KAŻDEJ roli (pihole, monitoring) tworzę osobny kontener LXC i instaluję Dockera.
 - Kontener **CT**
 - Hostname `<rola>`
 - `unprivileged container` - ✓
